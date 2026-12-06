@@ -8,8 +8,8 @@ The RobotecGPULidar library binaries include the following third-party component
 - yaml-cpp (MIT), Copyright (c) 2008-2015 Jesse Beder, https://github.com/jbeder/yaml-cpp
 - cmake-git-version-tracking (MIT), Copyright (c) 2022 Andrew Hardin,
   https://github.com/andrew-hardin/cmake-git-version-tracking
-- NVIDIA CUDA runtime (statically linked) and OptiX device programs built with the NVIDIA
-  OptiX SDK headers, subject to the NVIDIA CUDA Toolkit EULA and the NVIDIA OptiX SDK licence.
+- RGL binaries include no NVIDIA library. They load the NVIDIA CUDA runtime (libcudart), the CUDA
+  driver (libcuda), NVML and the OptiX runtime, which users obtain from NVIDIA, at run time.
 
 ROS 2 standalone build (ros2_standalone/, `--with-ros2-standalone`)
 -------------------------------------------------------------------

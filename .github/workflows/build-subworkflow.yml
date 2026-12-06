@@ -89,6 +89,13 @@ jobs:
             ./setup.py
           fi
 
+      - name: Verify RGL binaries contain no NVIDIA library
+        run: |
+          so=build/lib/libRobotecGPULidar.so
+          readelf -d "$so" | grep -q 'NEEDED.*libcudart\.so' || { echo "libcudart must be a dynamic dependency"; exit 1; }
+          if strings -a "$so" | grep -q 'CUDA driver version is insufficient for CUDA runtime version'; then echo "static CUDA runtime found"; exit 1; fi
+          if find build -name 'libcudart*' -o -name 'libcurand*' -o -name 'libnvrtc*' -o -name 'libnvidia-*' | grep -q .; then echo "NVIDIA library in build output"; exit 1; fi
+
       # Packed into a tarball because upload-artifact does not preserve file permissions
       - name: Pack RGL binaries
         run: tar -czf rgl-binaries.tar.gz -C build bin lib
