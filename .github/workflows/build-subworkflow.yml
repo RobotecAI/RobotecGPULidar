@@ -118,4 +118,4 @@ jobs:
           path: rgl-binaries.tar.gz
           if-no-files-found: error
           overwrite: true
-          retention-days: 7
+          retention-days: 1

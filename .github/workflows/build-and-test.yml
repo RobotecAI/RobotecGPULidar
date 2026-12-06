@@ -44,3 +44,23 @@ jobs:
     with:
       with-ros2: true
       artifact-name: rgl-ros2
+
+  # The binaries are only for the test jobs above: delete them once those are done.
+  # Pull requests from forks get a read-only token; their artifacts expire after the 1-day retention.
+  delete-artifacts:
+    needs: [build-core, build-ros2, test-core, test-ros2]
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Delete this run's artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '.artifacts[].id')
+          for id in $ids; do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}"
+            echo "Deleted artifact ${id}"
+          done
