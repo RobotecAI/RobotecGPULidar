@@ -9,6 +9,7 @@ set(RGL_TEST_FILES
     src/graph/gaussianStressTest.cpp
     src/graph/gaussianPoseIndependentTest.cpp
     src/testMat3x4f.cpp
+    src/testPhilox.cpp
     src/graph/VelocityDistortionTest.cpp
     src/graph/addChildTest.cpp
     src/graph/fullLinearTest.cpp
