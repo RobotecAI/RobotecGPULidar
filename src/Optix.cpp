@@ -20,7 +20,7 @@
 #include <nvml.h>
 #include <optix.h>
 #include <optix_stubs.h>
-#include <optix_function_table_definition.h>
+#include <optix_function_table.h>
 #include <cuda_runtime_api.h>
 #include <spdlog/fmt/fmt.h>
 
@@ -28,8 +28,13 @@
 #include <Logger.hpp>
 #include <gpu/optixProgramsPtx.hpp>
 #include <macros/optix.hpp>
+
 #include <macros/cuda.hpp>
 #include <git.h>
+
+// The OptiX function table used by optix_stubs.h, defined in exactly one translation unit
+extern "C" OptixFunctionTable g_optixFunctionTable;
+OptixFunctionTable g_optixFunctionTable;
 
 #define OPTIX_LOG_LEVEL_FATAL 1
 #define OPTIX_LOG_LEVEL_ERROR 2

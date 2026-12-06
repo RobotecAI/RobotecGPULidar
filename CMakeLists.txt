@@ -16,6 +16,9 @@ endif()
 
 project(RobotecGPULidar C CXX CUDA)
 
+# Link the CUDA runtime dynamically: RGL binaries contain no NVIDIA library; users obtain the CUDA runtime from NVIDIA
+set(CMAKE_CUDA_RUNTIME_LIBRARY Shared)
+
 # Target NVIDIA Turing as it is the oldest supported architecture
 # Forward compatibility ensures operation with newer architectures as well
 set(CMAKE_CUDA_ARCHITECTURES 75)
@@ -201,7 +204,7 @@ target_link_libraries(RobotecGPULidar PRIVATE
 
 target_link_libraries(RobotecGPULidar PUBLIC
     CUDA::nvml
-    CUDA::cudart_static
+    CUDA::cudart
     CUDA::cuda_driver
 )
 

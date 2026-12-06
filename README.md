@@ -52,6 +52,7 @@ And more:
 | Software      | Requirement                                                                                      |
 |:--------------|:-------------------------------------------------------------------------------------------------|
 | Nvidia Driver | - Ubuntu 22.04 `>=515.43.04` <br/> - Ubuntu 24.04 `>=555.42.02` <br/> - Windows 10/11 `>=472.50` |
+| CUDA runtime  | `libcudart` 11.x (Linux: `libcudart.so.11.0`; Windows: `cudart64_11*.dll`), installed from NVIDIA (CUDA Toolkit, or the `cuda-cudart-11-7` package from NVIDIA's CUDA repository where available for your Ubuntu version) and on the library path |
 
 ## Usage
 
