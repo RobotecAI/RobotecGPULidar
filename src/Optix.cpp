@@ -29,11 +29,12 @@
 #include <gpu/optixProgramsPtx.hpp>
 #include <macros/optix.hpp>
 
+#include <macros/cuda.hpp>
+#include <git.h>
+
 // The OptiX function table used by optix_stubs.h, defined in exactly one translation unit
 extern "C" OptixFunctionTable g_optixFunctionTable;
 OptixFunctionTable g_optixFunctionTable;
-#include <macros/cuda.hpp>
-#include <git.h>
 
 #define OPTIX_LOG_LEVEL_FATAL 1
 #define OPTIX_LOG_LEVEL_ERROR 2
