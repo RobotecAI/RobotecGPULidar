@@ -16,16 +16,17 @@
 
 #include <rgl/api/core.h>
 #include <math/Mat3x4f.hpp>
+#include <math/Philox.hpp>
 #include <RGLFields.hpp>
 
 void gpuAddGaussianNoiseAngularRay(cudaStream_t stream, size_t rayCount, float mean, float stDev, rgl_axis_t rotationAxis,
-                                   Mat3x4f lookAtOriginTransform, curandStatePhilox4_32_10_t* randomStates,
-                                   const Mat3x4f* inRays, Mat3x4f* outRays);
+                                   Mat3x4f lookAtOriginTransform, PhiloxState* randomStates, const Mat3x4f* inRays,
+                                   Mat3x4f* outRays);
 void gpuAddGaussianNoiseAngularHitpoint(cudaStream_t stream, size_t pointCount, float mean, float stDev,
-                                        rgl_axis_t rotationAxis, Mat3x4f lookAtOriginTransform,
-                                        curandStatePhilox4_32_10_t* randomStates, const Field<XYZ_VEC3_F32>::type* inPoints,
-                                        Field<XYZ_VEC3_F32>::type* outPoints, Field<DISTANCE_F32>::type* outDistances);
+                                        rgl_axis_t rotationAxis, Mat3x4f lookAtOriginTransform, PhiloxState* randomStates,
+                                        const Field<XYZ_VEC3_F32>::type* inPoints, Field<XYZ_VEC3_F32>::type* outPoints,
+                                        Field<DISTANCE_F32>::type* outDistances);
 void gpuAddGaussianNoiseDistance(cudaStream_t stream, size_t pointCount, float mean, float stDevBase, float stDevRisePerMeter,
-                                 Mat3x4f lookAtOriginTransform, curandStatePhilox4_32_10_t* randomStates,
+                                 Mat3x4f lookAtOriginTransform, PhiloxState* randomStates,
                                  const Field<XYZ_VEC3_F32>::type* inPoints, const Field<DISTANCE_F32>::type* inDistances,
                                  Field<XYZ_VEC3_F32>::type* outPoints, Field<DISTANCE_F32>::type* outDistances);

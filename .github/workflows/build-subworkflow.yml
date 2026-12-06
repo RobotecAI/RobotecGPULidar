@@ -78,6 +78,13 @@ jobs:
           git -C "${OptiX_INSTALL_DIR}" fetch --quiet --depth 1 https://github.com/NVIDIA/optix-dev "${OPTIX_HEADERS_COMMIT}"
           git -C "${OptiX_INSTALL_DIR}" checkout --quiet FETCH_HEAD
 
+      - name: Verify sources do not use cuRAND
+        run: |
+          if grep -r -n -E '#[[:space:]]*include[[:space:]]*[<"]curand' src extensions test; then
+            echo "cuRAND include found: use math/Philox.hpp"
+            exit 1
+          fi
+
       - name: Build RGL
         env:
           WITH_ROS2: ${{ inputs.with-ros2 }}

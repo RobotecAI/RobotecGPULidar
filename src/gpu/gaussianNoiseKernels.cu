@@ -13,29 +13,29 @@
 // limitations under the License.
 
 #include <cuda.h>
-#include <curand_kernel.h>
+#include <math/Philox.hpp>
 #include <gpu/kernelUtils.hpp>
 #include <gpu/gaussianNoiseKernels.hpp>
 
 __global__ void kAddGaussianNoiseAngularRay(size_t rayCount, float mean, float stDev, rgl_axis_t rotationAxis,
-                                            Mat3x4f lookAtOriginTransform, curandStatePhilox4_32_10_t* randomStates,
-                                            const Mat3x4f* inRays, Mat3x4f* outRays)
+                                            Mat3x4f lookAtOriginTransform, PhiloxState* randomStates, const Mat3x4f* inRays,
+                                            Mat3x4f* outRays)
 {
 	LIMIT(rayCount);
 
-	float angularError = mean + curand_normal(&randomStates[tid]) * stDev;
+	float angularError = mean + randomStates[tid].normal() * stDev;
 	outRays[tid] = lookAtOriginTransform.inverse() *
 	               (Mat3x4f::rotationRad(rotationAxis, angularError) * (lookAtOriginTransform * inRays[tid]));
 }
 
 __global__ void kAddGaussianNoiseAngularHitpoint(size_t pointCount, float mean, float stDev, rgl_axis_t rotationAxis,
-                                                 Mat3x4f lookAtOriginTransform, curandStatePhilox4_32_10_t* randomStates,
+                                                 Mat3x4f lookAtOriginTransform, PhiloxState* randomStates,
                                                  const Field<XYZ_VEC3_F32>::type* inPoints,
                                                  Field<XYZ_VEC3_F32>::type* outPoints, Field<DISTANCE_F32>::type* outDistances)
 {
 	LIMIT(pointCount);
 
-	float angularError = mean + curand_normal(&randomStates[tid]) * stDev;
+	float angularError = mean + randomStates[tid].normal() * stDev;
 	Field<XYZ_VEC3_F32>::type originWithNoisePoint = Mat3x4f::rotationRad(rotationAxis, angularError) *
 	                                                 (lookAtOriginTransform * inPoints[tid]);
 
@@ -47,7 +47,7 @@ __global__ void kAddGaussianNoiseAngularHitpoint(size_t pointCount, float mean, 
 }
 
 __global__ void kAddGaussianNoiseDistance(size_t pointCount, float mean, float stDevBase, float stDevRisePerMeter,
-                                          Mat3x4f lookAtOriginTransform, curandStatePhilox4_32_10_t* randomStates,
+                                          Mat3x4f lookAtOriginTransform, PhiloxState* randomStates,
                                           const Field<XYZ_VEC3_F32>::type* inPoints,
                                           const Field<DISTANCE_F32>::type* inDistances, Field<XYZ_VEC3_F32>::type* outPoints,
                                           Field<DISTANCE_F32>::type* outDistances)
@@ -56,7 +56,7 @@ __global__ void kAddGaussianNoiseDistance(size_t pointCount, float mean, float s
 
 	float distanceInducedStDev = inDistances[tid] * stDevRisePerMeter;
 	float totalStDev = distanceInducedStDev + stDevBase;
-	float distanceError = mean + curand_normal(&randomStates[tid]) * totalStDev;
+	float distanceError = mean + randomStates[tid].normal() * totalStDev;
 
 	Field<XYZ_VEC3_F32>::type pointInRayOriginTransform = lookAtOriginTransform * inPoints[tid];
 
@@ -66,24 +66,24 @@ __global__ void kAddGaussianNoiseDistance(size_t pointCount, float mean, float s
 }
 
 void gpuAddGaussianNoiseAngularRay(cudaStream_t stream, size_t rayCount, float mean, float stDev, rgl_axis_t rotationAxis,
-                                   Mat3x4f lookAtOriginTransform, curandStatePhilox4_32_10_t* randomStates,
-                                   const Mat3x4f* inRays, Mat3x4f* outRays)
+                                   Mat3x4f lookAtOriginTransform, PhiloxState* randomStates, const Mat3x4f* inRays,
+                                   Mat3x4f* outRays)
 {
 	run(kAddGaussianNoiseAngularRay, stream, rayCount, mean, stDev, rotationAxis, lookAtOriginTransform, randomStates, inRays,
 	    outRays);
 }
 
 void gpuAddGaussianNoiseAngularHitpoint(cudaStream_t stream, size_t pointCount, float mean, float stDev,
-                                        rgl_axis_t rotationAxis, Mat3x4f lookAtOriginTransform,
-                                        curandStatePhilox4_32_10_t* randomStates, const Field<XYZ_VEC3_F32>::type* inPoints,
-                                        Field<XYZ_VEC3_F32>::type* outPoints, Field<DISTANCE_F32>::type* outDistances)
+                                        rgl_axis_t rotationAxis, Mat3x4f lookAtOriginTransform, PhiloxState* randomStates,
+                                        const Field<XYZ_VEC3_F32>::type* inPoints, Field<XYZ_VEC3_F32>::type* outPoints,
+                                        Field<DISTANCE_F32>::type* outDistances)
 {
 	run(kAddGaussianNoiseAngularHitpoint, stream, pointCount, mean, stDev, rotationAxis, lookAtOriginTransform, randomStates,
 	    inPoints, outPoints, outDistances);
 }
 
 void gpuAddGaussianNoiseDistance(cudaStream_t stream, size_t pointCount, float mean, float stDevBase, float stDevRisePerMeter,
-                                 Mat3x4f lookAtOriginTransform, curandStatePhilox4_32_10_t* randomStates,
+                                 Mat3x4f lookAtOriginTransform, PhiloxState* randomStates,
                                  const Field<XYZ_VEC3_F32>::type* inPoints, const Field<DISTANCE_F32>::type* inDistances,
                                  Field<XYZ_VEC3_F32>::type* outPoints, Field<DISTANCE_F32>::type* outDistances)
 {

@@ -24,7 +24,7 @@
 #include <algorithm>
 #include <random>
 #include <queue>
-#include <curand_kernel.h>
+#include <math/Philox.hpp>
 
 #include <graph/Node.hpp>
 #include <graph/Interfaces.hpp>
@@ -540,8 +540,7 @@ private:
 	rgl_axis_t rotationAxis;
 	std::random_device randomDevice;
 
-	DeviceAsyncArray<curandStatePhilox4_32_10_t>::Ptr randomizationStates =
-	    DeviceAsyncArray<curandStatePhilox4_32_10_t>::create(arrayMgr);
+	DeviceAsyncArray<PhiloxState>::Ptr randomizationStates = DeviceAsyncArray<PhiloxState>::create(arrayMgr);
 	DeviceAsyncArray<Mat3x4f>::Ptr rays = DeviceAsyncArray<Mat3x4f>::create(arrayMgr);
 };
 
@@ -567,8 +566,7 @@ private:
 	rgl_axis_t rotationAxis;
 	std::random_device randomDevice;
 
-	DeviceAsyncArray<curandStatePhilox4_32_10_t>::Ptr randomizationStates =
-	    DeviceAsyncArray<curandStatePhilox4_32_10_t>::create(arrayMgr);
+	DeviceAsyncArray<PhiloxState>::Ptr randomizationStates = DeviceAsyncArray<PhiloxState>::create(arrayMgr);
 	DeviceAsyncArray<Field<XYZ_VEC3_F32>::type>::Ptr outXyz = DeviceAsyncArray<Field<XYZ_VEC3_F32>::type>::create(arrayMgr);
 	DeviceAsyncArray<Field<DISTANCE_F32>::type>::Ptr outDistance = nullptr;
 };
@@ -594,8 +592,7 @@ private:
 	float stDevRisePerMeter;
 	std::random_device randomDevice;
 
-	DeviceAsyncArray<curandStatePhilox4_32_10_t>::Ptr randomizationStates =
-	    DeviceAsyncArray<curandStatePhilox4_32_10_t>::create(arrayMgr);
+	DeviceAsyncArray<PhiloxState>::Ptr randomizationStates = DeviceAsyncArray<PhiloxState>::create(arrayMgr);
 	DeviceAsyncArray<Field<XYZ_VEC3_F32>::type>::Ptr outXyz = DeviceAsyncArray<Field<XYZ_VEC3_F32>::type>::create(arrayMgr);
 	DeviceAsyncArray<Field<DISTANCE_F32>::type>::Ptr outDistance = DeviceAsyncArray<Field<DISTANCE_F32>::type>::create(
 	    arrayMgr);
