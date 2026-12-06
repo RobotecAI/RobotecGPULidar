@@ -35,7 +35,7 @@ jobs:
       - name: Install bootstrap tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends cmake git python3 sudo
+          apt-get install -y --no-install-recommends cmake git gnupg python3 sudo
 
       # CUDA compiler, runtime, NVML and NVTX from NVIDIA's apt repository; the driver stubs let tests link without a GPU
       - name: Install CUDA from NVIDIA's apt repository
