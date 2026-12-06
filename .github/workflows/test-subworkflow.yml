@@ -30,13 +30,24 @@ jobs:
     # The GPU runner is billed per minute; a full test run takes a few minutes
     timeout-minutes: 15
     container:
-      image: nvidia/cuda:11.7.1-base-ubuntu22.04
+      image: ubuntu:22.04
       env:
         NVIDIA_DRIVER_CAPABILITIES: all
+        NVIDIA_VISIBLE_DEVICES: all
       options: --runtime=nvidia --gpus all
     steps:
       - name: Clean workspace
         run: rm -rf rgl rgl-binaries.tar.gz
+
+      - name: Install CUDA runtime from NVIDIA's apt repository
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl
+          curl -fsSL -o /tmp/cuda-keyring.deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+          dpkg -i /tmp/cuda-keyring.deb
+          apt-get update
+          apt-get install -y --no-install-recommends cuda-cudart-11-7
+          echo "LD_LIBRARY_PATH=/usr/local/cuda-11.7/lib64" >> "$GITHUB_ENV"
 
       - name: Download RGL binaries artifact
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0

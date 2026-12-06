@@ -2,7 +2,20 @@ ARG BASE_IMAGE=base
 ARG WITH_PCL=0
 ARG WITH_ROS2=0
 # Stage from full image tag name for dependabot detection
-FROM nvidia/cuda:11.7.1-devel-ubuntu22.04 as base
+FROM ubuntu:22.04 as base
+ARG DEBIAN_FRONTEND=noninteractive
+
+# CUDA compiler, runtime, NVML and NVTX from NVIDIA's apt repository
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl && \
+    curl -fsSL -o /tmp/cuda-keyring.deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb && \
+    dpkg -i /tmp/cuda-keyring.deb && rm /tmp/cuda-keyring.deb && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends cuda-nvcc-11-7 cuda-cudart-dev-11-7 cuda-nvml-dev-11-7 cuda-nvtx-11-7 && \
+    rm -rf /var/lib/apt/lists/*
+ENV PATH=/usr/local/cuda-11.7/bin:${PATH} \
+    CUDAToolkit_ROOT=/usr/local/cuda-11.7 \
+    LIBRARY_PATH=/usr/local/cuda-11.7/lib64/stubs
 
 ################################################################################
 # MARK: prepper - prep rgl dependencies
