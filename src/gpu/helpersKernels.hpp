@@ -14,9 +14,8 @@
 
 #pragma once
 #include <cuda.h>
-#include <curand_kernel.h>
+#include <math/Philox.hpp>
 
 #include <math/Vector.hpp>
 
-void gpuSetupRandomNumberGenerator(cudaStream_t stream, size_t elementsCount, unsigned int seed,
-                                   curandStatePhilox4_32_10_t* outPHILOXStates);
+void gpuSetupRandomNumberGenerator(cudaStream_t stream, size_t elementsCount, unsigned int seed, PhiloxState* outPHILOXStates);

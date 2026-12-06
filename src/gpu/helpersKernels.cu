@@ -13,21 +13,20 @@
 // limitations under the License.
 
 #include <cuda.h>
-#include <curand_kernel.h>
+#include <math/Philox.hpp>
 #include <gpu/kernelUtils.hpp>
 #include <gpu/helpersKernels.hpp>
 
-// Philox4_32_10 is counter-based: a state for any subsequence is set up in constant time,
+// Philox4x32-10 is counter-based: a state for any subsequence is set up in constant time,
 // so one subsequence per thread costs no skip-ahead, unlike XORWOW.
-__global__ void kSetupRandomNumberGenerator(size_t pointCount, unsigned int seed, curandStatePhilox4_32_10_t* states)
+__global__ void kSetupRandomNumberGenerator(size_t pointCount, unsigned int seed, PhiloxState* states)
 {
 	LIMIT(pointCount);
 	/* Each thread gets same seed, a different sequence number, no offset */
-	curand_init(seed, tid, 0, &states[tid]);
+	states[tid].init(seed, tid, 0);
 }
 
-void gpuSetupRandomNumberGenerator(cudaStream_t stream, size_t elementsCount, unsigned int seed,
-                                   curandStatePhilox4_32_10_t* outPHILOXStates)
+void gpuSetupRandomNumberGenerator(cudaStream_t stream, size_t elementsCount, unsigned int seed, PhiloxState* outPHILOXStates)
 {
 	run(kSetupRandomNumberGenerator, stream, elementsCount, seed, outPHILOXStates);
 }
