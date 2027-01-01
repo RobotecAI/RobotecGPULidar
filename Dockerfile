@@ -2,7 +2,7 @@ ARG BASE_IMAGE=base
 ARG WITH_PCL=0
 ARG WITH_ROS2=0
 # Stage from full image tag name for dependabot detection
-FROM ubuntu:22.04 as base
+FROM ubuntu:26.04 as base
 ARG DEBIAN_FRONTEND=noninteractive
 
 # CUDA compiler, runtime, NVML and NVTX from NVIDIA's apt repository
